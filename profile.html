@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scientist Profile — SCH4U</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo">f</a>
+      <input type="text" class="search-bar" placeholder="Search SCH4U Scientists..." />
+    </div>
+    <div class="nav-center">
+      <a href="index.html" class="nav-tab">News Feed</a>
+      <a href="friends.html" class="nav-tab">Friends</a>
+      <a href="groups.html" class="nav-tab">Groups</a>
+      <a href="profile.html?id=meitner" class="nav-tab">Scientist Profiles</a>
+    </div>
+    <div style="font-weight: 600; font-size: 14px; color: var(--muted);">SCH4U Project</div>
+  </nav>
+
+  <div class="container">
+    <aside class="sidebar left">
+      <div class="sidebar-title">Navigation</div>
+      <a href="index.html" class="sidebar-item">🏠 Back to News Feed</a>
+    </aside>
+
+    <!-- Single-Column Facebook Timeline -->
+    <main id="profileContent" class="main-area"></main>
+
+    <!-- Right Sidebar -->
+    <aside id="contactsSidebar" class="sidebar right"></aside>
+  </div>
+
+  <script src="scientists.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id") || "meitner";
+    const s = SCIENTISTS[id] || SCIENTISTS.meitner;
+
+    document.title = `${s.name} — SCH4U Profile`;
+    renderContactsSidebar(s.id);
+
+    // Sort this scientist's posts newest-first on their wall
+    const sortedPosts = [...s.posts].sort((a, b) => b.sortYear - a.sortYear);
+
+    document.getElementById("profileContent").innerHTML = `
+      <!-- Profile Cover & Header -->
+      <div class="card profile-card">
+        <div class="cover-photo" style="background: ${s.cover};"></div>
+        <div class="profile-header-body">
+          <div class="profile-top-row">
+            <img src="${s.image}" alt="${s.name}" class="profile-pic" />
+            <div class="profile-identity">
+              <div class="profile-name">${s.name}</div>
+              <div class="profile-dates">${s.dates}</div>
+              <span class="profile-field-badge">${s.field}</span>
+            </div>
+            <a href="index.html" class="btn-back">← News Feed</a>
+          </div>
+          <div class="profile-nav-bar">
+            <div class="profile-subtab active">Posts</div>
+            <div class="profile-subtab">About</div>
+            <div class="profile-subtab">Publications</div>
+            <div class="profile-subtab">Photos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- This Scientist's Timeline Posts -->
+      ${sortedPosts.map(post => buildPostHTML(s, post)).join("")}
+    `;
+  </script>
+</body>
+</html>

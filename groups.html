@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groups &amp; Group Chat — SCH4U ScienceFeed</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .group-banner {
+      height: 145px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: flex-end;
+      padding: 18px 20px;
+      color: white;
+    }
+
+    .group-members-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid #e4e6eb;
+    }
+
+    .member-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .member-pill:hover {
+      background: #e4e6eb;
+    }
+
+    /* Group Chat Box */
+    .chat-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid #e4e6eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-messages {
+      padding: 16px;
+      background: #f7f8fa;
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      max-width: 82%;
+    }
+
+    .chat-row.right-aligned {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .chat-bubble {
+      background: var(--card);
+      border: 1px solid #e4e6eb;
+      padding: 9px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+    }
+
+    .chat-row.right-aligned .chat-bubble {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .chat-sender {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .chat-row.right-aligned .chat-sender {
+      color: rgba(255,255,255,0.85);
+      text-align: right;
+    }
+
+    .chat-input-bar {
+      padding: 10px 14px;
+      background: var(--card);
+      border-top: 1px solid #e4e6eb;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-select {
+      background: var(--bg);
+      border: none;
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--bg);
+      border: none;
+      border-radius: 20px;
+      padding: 9px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-send-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 18px;
+      padding: 8px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo">f</a>
+      <input type="text" class="search-bar" placeholder="Search SCH4U Scientists..." />
+    </div>
+    <div class="nav-center">
+      <a href="index.html" class="nav-tab">News Feed</a>
+      <a href="friends.html" class="nav-tab">Friends</a>
+      <a href="groups.html" class="nav-tab active">Groups</a>
+      <a href="profile.html?id=meitner" class="nav-tab">Scientist Profiles</a>
+    </div>
+    <div style="font-weight: 600; font-size: 14px; color: var(--muted);">SCH4U Project</div>
+  </nav>
+
+  <div class="container">
+    <!-- Left Sidebar: Group Selector -->
+    <aside class="sidebar left">
+      <div class="sidebar-title">Groups You've Joined</div>
+      <div id="groupMenu" style="display: flex; flex-direction: column; gap: 4px;"></div>
+      <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #e4e6eb;">
+        <a href="index.html" class="sidebar-item">🏠 Back to News Feed</a>
+      </div>
+    </aside>
+
+    <!-- Center Group Header, Group Chat & Group Posts -->
+    <main class="main-area">
+      <div id="groupHeaderCard" class="card" style="padding: 0; overflow: hidden;"></div>
+
+      <!-- Live Group Chat Card -->
+      <div class="card chat-card">
+        <div class="chat-header">
+          <div>
+            <strong id="chatGroupTitle" style="font-size: 15px;">💬 Group Chat</strong>
+            <span id="chatOnlineCount" style="font-size: 12.5px; color: #2ecc71; font-weight: 600; margin-left: 8px;">● Active now</span>
+          </div>
+          <span style="font-size: 12px; color: var(--muted);">Pick a scientist below to send a message</span>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <form class="chat-input-bar" onsubmit="sendGroupChat(event)">
+          <select id="chatSpeakerSelect" class="chat-select"></select>
+          <input type="text" id="chatInput" class="chat-input" placeholder="Type a message to the group..." />
+          <button type="submit" class="chat-send-btn">Send</button>
+        </form>
+      </div>
+
+      <!-- Group Discussion Feed -->
+      <div style="font-weight: 700; font-size: 15px; color: var(--muted); padding-left: 4px;">Group Discussion &amp; Peer Comments</div>
+      <div id="groupFeed" style="display: flex; flex-direction: column; gap: 16px;"></div>
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside id="contactsSidebar" class="sidebar right"></aside>
+  </div>
+
+  <script src="scientists.js"></script>
+  <script>
+    renderContactsSidebar();
+
+    // Research groups with updated names
+    const GROUPS = {
+      nuclear: {
+        id: "nuclear",
+        name: "Nuclearly Unstable",
+        icon: "⚛️",
+        gradient: "linear-gradient(135deg, #11998e, #2c3e50)",
+        description: "Exploring radioactivity, nuclear fission, beta decay, parity violation, and subatomic particles.",
+        members: ["meitner", "wu", "brooks", "mayer"],
+        chat: [
+          { sender: "brooks", text: "When I first measured radioactive recoil at McGill, nobody imagined how heavy nuclei could split apart completely!" },
+          { sender: "meitner", text: "Your early work on radon and recoil laid crucial groundwork, Harriet. Once Otto Frisch and I worked out the liquid-drop energetics, fission made total sense." },
+          { sender: "mayer", text: "And looking at why certain proton and neutron numbers are extra stable is what led me to the nuclear shell model!" },
+          { sender: "wu", text: "Seeing how nuclei behave in beta decay pushed it even further—nature really doesn't conserve parity in weak interactions!" }
+        ],
+        discussions: [
+          {
+            authorId: "meitner",
+            date: "Group Discussion • Nuclear Fission & Stability",
+            action: "started a topic in Nuclearly Unstable",
+            content: "How did your experiments challenge earlier assumptions about the atomic nucleus?",
+            likes: 34,
+            peerComments: [
+              { authorId: "wu", text: "Everyone assumed symmetry laws were absolute until our cobalt-60 beta decay experiment proved otherwise!" },
+              { authorId: "mayer", text: "For me, people doubted that nucleons could move in distinct shells like electrons—until spin-orbit coupling explained every magic number." },
+              { authorId: "brooks", text: "Back in 1901, proving that radon was a distinct radioactive gas from radium was a huge step toward understanding nuclear transmutation." }
+            ]
+          }
+        ]
+      },
+
+      quantum: {
+        id: "quantum",
+        name: "Quantumly Questionable",
+        icon: "🌌",
+        gradient: "linear-gradient(135deg, #eb3349, #f45c43)",
+        description: "Advancing quantum statistics, photon behavior, and the mathematical foundations of the quantum atom.",
+        members: ["bose", "mayer", "wu"],
+        chat: [
+          { sender: "bose", text: "Greetings everyone! Still amazed how treating photons as indistinguishable particles derives Planck's law cleanly without classical assumptions." },
+          { sender: "mayer", text: "Quantum statistics and quantized energy levels really tie together everything from photons to protons inside the nucleus." },
+          { sender: "wu", text: "Agreed—and testing quantum entanglement with correlated photons was one of my favorite experiments to run!" }
+        ],
+        discussions: [
+          {
+            authorId: "bose",
+            date: "Group Discussion • Quantum Statistics",
+            action: "posted in Quantumly Questionable",
+            content: "Why do textbooks always highlight Bohr and Schrödinger while skipping over quantum statistics and nuclear shell structure?",
+            likes: 41,
+            peerComments: [
+              { authorId: "mayer", text: "Introductory courses often stop at electron orbitals instead of showing how quantum mechanics governs the nucleus too!" },
+              { authorId: "bose", text: "Yet every laser and Bose-Einstein condensate relies directly on these quantum counting rules." }
+            ]
+          }
+        ]
+      },
+
+      molecular: {
+        id: "molecular",
+        name: "Molecularly Dysfunctional",
+        icon: "🧬",
+        gradient: "linear-gradient(135deg, #8e2de2, #4a00e0)",
+        description: "Uncovering molecular geometry, X-ray crystallography, and the structural building blocks of matter.",
+        members: ["franklin", "mayer", "bose"],
+        chat: [
+          { sender: "franklin", text: "Humidity control in the X-ray camera was everything—once we separated the A and B forms of DNA, Photo 51 came out crystal clear." },
+          { sender: "mayer", text: "Experimental precision like that is unmatched, Rosalind. Your work on tobacco mosaic virus structures was equally groundbreaking." },
+          { sender: "bose", text: "From subatomic bosons all the way up to macromolecular helices, structure truly determines function!" }
+        ],
+        discussions: [
+          {
+            authorId: "franklin",
+            date: "Group Discussion • X-Ray Crystallography",
+            action: "shared lab notes in Molecularly Dysfunctional",
+            content: "Whether analyzing carbon microstructures in coal or helical phosphates in DNA, X-ray diffraction reveals the true 3D architecture of molecules.",
+            likes: 52,
+            peerComments: [
+              { authorId: "mayer", text: "Your measurements of the helical dimensions were the exact quantitative proof needed to confirm the double helix!" }
+            ]
+          }
+        ]
+      }
+    };
+
+    let activeGroupId = "nuclear";
+
+    function selectGroup(groupId) {
+      activeGroupId = groupId;
+      renderGroupsPage();
+    }
+
+    function renderChatMessages() {
+      const group = GROUPS[activeGroupId];
+      const chatBox = document.getElementById("chatMessages");
+      const firstMember = group.members[0];
+
+      document.getElementById("chatGroupTitle").textContent = `💬 ${group.name} — Group Chat`;
+
+      chatBox.innerHTML = group.chat.map(msg => {
+        const s = SCIENTISTS[msg.sender];
+        const isFirstMember = msg.sender === firstMember;
+        return `
+          <div class="chat-row ${isFirstMember ? 'right-aligned' : ''}">
+            <a href="profile.html?id=${s.id}" class="avatar" style="width:30px; height:30px; font-size:11px; background:${s.color};">${s.initials}</a>
+            <div class="chat-bubble">
+              <div class="chat-sender">${s.name}</div>
+              <div>${msg.text}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendGroupChat(event) {
+      event.preventDefault();
+      const input = document.getElementById("chatInput");
+      const speakerId = document.getElementById("chatSpeakerSelect").value;
+      const text = input.value.trim();
+      if (!text) return;
+
+      GROUPS[activeGroupId].chat.push({
+        sender: speakerId,
+        text: text.replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      });
+
+      input.value = "";
+      renderChatMessages();
+    }
+
+    function renderGroupsPage() {
+      const group = GROUPS[activeGroupId];
+
+      // Left sidebar group list
+      document.getElementById("groupMenu").innerHTML = Object.values(GROUPS).map(g => `
+        <div class="sidebar-item ${g.id === activeGroupId ? 'active-link' : ''}" style="cursor:pointer;" onclick="selectGroup('${g.id}')">
+          <span style="font-size: 20px;">${g.icon}</span>
+          <div>
+            <div style="font-size: 14px;">${g.name}</div>
+            <div style="font-size: 12px; color: var(--muted); font-weight: 400;">${g.members.length} members</div>
+          </div>
+        </div>
+      `).join("");
+
+      // Group Cover & Member Pills
+      const memberPillsHTML = group.members.map(id => {
+        const s = SCIENTISTS[id];
+        return `
+          <a href="profile.html?id=${s.id}" class="member-pill">
+            <span class="avatar" style="width:22px; height:22px; font-size:10px; background:${s.color};">${s.initials}</span>
+            ${s.name}
+          </a>
+        `;
+      }).join("");
+
+      document.getElementById("groupHeaderCard").innerHTML = `
+        <div class="group-banner" style="background: ${group.gradient};">
+          <div>
+            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.9;">Public Science Group</div>
+            <h1 style="font-size: 24px; margin-top: 2px;">${group.icon} ${group.name}</h1>
+          </div>
+        </div>
+        <div style="padding: 16px 20px;">
+          <p style="font-size: 14.5px; color: var(--text); line-height: 1.45;">${group.description}</p>
+          <div class="group-members-bar">
+            <div class="member-pills">${memberPillsHTML}</div>
+            <span style="font-size: 13px; color: var(--muted); font-weight: 600;">✓ Joined</span>
+          </div>
+        </div>
+      `;
+
+      // Populate chat speaker dropdown with group members
+      document.getElementById("chatSpeakerSelect").innerHTML = group.members.map(id => {
+        const s = SCIENTISTS[id];
+        return `<option value="${s.id}">Chat as ${s.name}</option>`;
+      }).join("");
+
+      renderChatMessages();
+
+      // Render Group Discussion Threads + Member Timeline Posts
+      const discussionHTML = group.discussions.map((disc, idx) => {
+        const author = SCIENTISTS[disc.authorId];
+        return buildPostHTML(author, disc, `group-${group.id}-${idx}`);
+      }).join("");
+
+      const memberPosts = [];
+      group.members.forEach(id => {
+        const scientist = SCIENTISTS[id];
+        scientist.posts.forEach((post, pIdx) => {
+          memberPosts.push({ scientist, post, pIdx });
+        });
+      });
+      memberPosts.sort((a, b) => b.post.sortYear - a.post.sortYear);
+
+      const memberPostsHTML = memberPosts
+        .map(item => buildPostHTML(item.scientist, item.post, item.pIdx))
+        .join("");
+
+      document.getElementById("groupFeed").innerHTML = discussionHTML + memberPostsHTML;
+    }
+
+    renderGroupsPage();
+  </script>
+</body>
+</html>

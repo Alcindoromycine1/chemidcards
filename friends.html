@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friends — SCH4U ScienceFeed</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .friends-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .friend-card {
+      background: var(--card);
+      border: 1px solid #e4e6eb;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .friend-photo-box {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 44px;
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .friend-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .friend-info {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .friend-name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .friend-name:hover {
+      text-decoration: underline;
+    }
+
+    .friend-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .btn-view-profile {
+      margin-top: auto;
+      background: #e7f3ff;
+      color: var(--primary);
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn-view-profile:hover {
+      background: #dbe7f2;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo">f</a>
+      <input type="text" class="search-bar" placeholder="Search SCH4U Scientists..." />
+    </div>
+    <div class="nav-center">
+      <a href="index.html" class="nav-tab">News Feed</a>
+      <a href="friends.html" class="nav-tab active">Friends</a>
+      <a href="groups.html" class="nav-tab">Groups</a>
+      <a href="profile.html?id=meitner" class="nav-tab">Scientist Profiles</a>
+    </div>
+    <div style="font-weight: 600; font-size: 14px; color: var(--muted);">SCH4U Project</div>
+  </nav>
+
+  <div class="container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar left">
+      <div class="sidebar-title">Menu</div>
+      <a href="index.html" class="sidebar-item">🏠 News Feed</a>
+      <a href="friends.html" class="sidebar-item active-link">👥 Friends (6)</a>
+      <a href="groups.html" class="sidebar-item">👪 Groups</a>
+    </aside>
+
+    <!-- Center Friends Directory -->
+    <main class="main-area" style="max-width: 760px;">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <div>
+            <h2 style="font-size: 20px;">All Friends (6 Scientists)</h2>
+            <p style="font-size: 13.5px; color: var(--muted);">Under-represented contributors to nuclear, atomic, and molecular structural theory</p>
+          </div>
+        </div>
+        <div id="friendsGrid" class="friends-grid"></div>
+      </div>
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside id="contactsSidebar" class="sidebar right"></aside>
+  </div>
+
+  <script src="scientists.js"></script>
+  <script>
+    renderContactsSidebar();
+
+    const grid = document.getElementById("friendsGrid");
+    grid.innerHTML = Object.values(SCIENTISTS).map(s => `
+      <div class="friend-card">
+        <a href="profile.html?id=${s.id}" class="friend-photo-box" style="background:${s.color};">
+          <img src="${s.image}" alt="${s.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <span style="display:none;">${s.initials}</span>
+        </a>
+        <div class="friend-info">
+          <a href="profile.html?id=${s.id}" class="friend-name">${s.name}</a>
+          <div class="friend-sub"><strong>Field:</strong> ${s.field}</div>
+          <div class="friend-sub">${s.dates}</div>
+          <a href="profile.html?id=${s.id}" class="btn-view-profile">View Profile ID Card</a>
+        </div>
+      </div>
+    `).join("");
+  </script>
+</body>
+</html>

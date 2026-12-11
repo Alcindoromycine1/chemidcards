@@ -1,0 +1,388 @@
+:root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --primary: #1877f2;
+  --primary-hover: #166fe5;
+  --text: #050505;
+  --muted: #65676b;
+  --border: #ced0d4;
+  --hover: #f2f2f2;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Navbar */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--card);
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  background: var(--primary);
+  color: white;
+  font-weight: 800;
+  font-size: 26px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-bar {
+  background: var(--bg);
+  border: none;
+  border-radius: 20px;
+  padding: 10px 16px;
+  width: 240px;
+  font-size: 15px;
+  outline: none;
+}
+
+.nav-center {
+  display: flex;
+  gap: 8px;
+  height: 100%;
+}
+
+.nav-tab {
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+
+.nav-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.nav-tab:hover {
+  background: var(--hover);
+}
+
+/* Layout */
+.container {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  gap: 20px;
+}
+
+.sidebar {
+  width: 270px;
+  position: sticky;
+  top: 76px;
+  height: calc(100vh - 96px);
+}
+
+.sidebar-title {
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-left: 10px;
+  font-size: 15px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.sidebar-item:hover {
+  background: #e4e6eb;
+}
+
+.sidebar-item.active-link {
+  background: #e7f3ff;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+/* Center Single-Column Feed */
+.main-area {
+  flex: 1;
+  max-width: 650px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Profile Header Card */
+.profile-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.cover-photo {
+  height: 185px;
+  background: linear-gradient(135deg, #1877f2, #00c6ff);
+}
+
+.profile-header-body {
+  padding: 0 24px 16px;
+}
+
+.profile-top-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: -55px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.profile-pic {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  border: 4px solid var(--card);
+  background: #dfe3ee;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.profile-identity {
+  flex: 1;
+  min-width: 220px;
+  padding-bottom: 6px;
+}
+
+.profile-name {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.profile-dates {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.profile-field-badge {
+  display: inline-block;
+  margin-top: 6px;
+  background: #e7f3ff;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.profile-nav-bar {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #e4e6eb;
+}
+
+.profile-subtab {
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+
+.profile-subtab.active {
+  color: var(--primary);
+  border-bottom: 3px solid var(--primary);
+  border-radius: 0;
+}
+
+.btn-back {
+  background: #e4e6eb;
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-block;
+}
+
+.btn-back:hover {
+  background: #d8dadf;
+}
+
+/* Facebook Timeline Post Styles */
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.post-author-line {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.post-author {
+  font-weight: 700;
+}
+
+.post-action-tag {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.post-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.post-body {
+  font-size: 15px;
+  line-height: 1.55;
+  margin-bottom: 14px;
+  white-space: pre-line;
+}
+
+/* Highlighted Attachment Box inside a Facebook Post (for Publications / Facts) */
+.post-attachment {
+  background: var(--bg);
+  border: 1px solid #e4e6eb;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+.attachment-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.post-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4e6eb;
+}
+
+.post-actions {
+  display: flex;
+  padding-top: 4px;
+}
+
+.action-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: var(--hover);
+}
+
+.action-btn.liked {
+  color: var(--primary);
+}
+
+.section-heading {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e4e6eb;
+}
+
+.post-footer {
+  border-top: 1px solid #e4e6eb;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 1050px) {
+  .sidebar.right { display: none; }
+}
+
+@media (max-width: 800px) {
+  .sidebar.left, .search-bar { display: none; }
+}
