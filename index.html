@@ -3,88 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SCH4U ScienceFeed — News Feed</title>
+  <title>ParticlePals | Atomic & Nuclear Science Network</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
+  <!-- Top Navigation Bar -->
   <nav class="navbar">
     <div class="nav-left">
-      <a href="index.html" class="logo">f</a>
-      <input type="text" class="search-bar" placeholder="Search SCH4U Scientists..." />
+      <a href="index.html" class="brand-link">
+        <div class="logo">⚛️</div>
+        <span class="brand-name">ParticlePals</span>
+      </a>
+      <input type="text" id="searchInput" class="search-bar" placeholder="Search ParticlePals..." oninput="renderFeed()" />
     </div>
     <div class="nav-center">
-      <a href="index.html" class="nav-tab">News Feed</a>
+      <a href="index.html" class="nav-tab active">News Feed</a>
       <a href="friends.html" class="nav-tab">Friends</a>
       <a href="groups.html" class="nav-tab">Groups</a>
       <a href="profile.html?id=meitner" class="nav-tab">Scientist Profiles</a>
     </div>
-    <div style="font-weight: 600; font-size: 14px; color: var(--muted);">SCH4U Project</div>
+    <div style="font-weight: 600; font-size: 13.5px; color: var(--muted);">SCH4U Project</div>
   </nav>
 
+  <!-- Main 3-Column Layout -->
   <div class="container">
     <!-- Left Sidebar -->
     <aside class="sidebar left">
-      <div class="sidebar-title">Project Navigation</div>
+      <div class="sidebar-title">Explore ParticlePals</div>
       <a href="index.html" class="sidebar-item active-link">🏠 News Feed</a>
-      <div style="padding: 10px; font-size: 13px; color: var(--muted); line-height: 1.5;">
-        <strong>SCH4U Historical Timeline Feed</strong><br/><br/>
-        All posts from all 6 scientists combined into one feed, sorted by the date of their life events and discoveries.
-      </div>
+      <a href="friends.html" class="sidebar-item">👥 Friends (6)</a>
+      <a href="groups.html" class="sidebar-item">👪 Lab Groups</a>
+      <div class="sidebar-title" style="margin-top: 14px;">Filter by Field</div>
+      <div class="sidebar-item" onclick="setFieldFilter('ALL')">🌐 All Fields</div>
+      <div class="sidebar-item" onclick="setFieldFilter('Nuclear')">☢️ Nuclear Science</div>
+      <div class="sidebar-item" onclick="setFieldFilter('Quantum')">⚛️ Quantum &amp; Atomic</div>
+      <div class="sidebar-item" onclick="setFieldFilter('Molecular')">🧬 Molecular Structure</div>
     </aside>
 
-    <!-- Center Chronological Feed -->
+    <!-- Single-Column News Feed -->
     <main class="main-area">
-      <!-- Feed Sort Bar -->
-      <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px;">
-        <span style="font-weight: 700; font-size: 15px;">📰 Combined Timeline Feed</span>
-        <div style="display: flex; gap: 8px;">
-          <button id="btnNewest" class="btn-back" style="background:#e7f3ff; color:var(--primary); border:none; cursor:pointer;" onclick="renderCombinedFeed('desc')">Newest First ↓</button>
-          <button id="btnOldest" class="btn-back" style="border:none; cursor:pointer;" onclick="renderCombinedFeed('asc')">Oldest First ↑</button>
-        </div>
+      <!-- Intro Banner Card -->
+      <div class="card" style="background: linear-gradient(135deg, #4f46e5, #06b6d4); color: white; border: none;">
+        <h2 style="font-size: 20px; margin-bottom: 4px;">Welcome to ParticlePals ⚛️</h2>
+        <p style="font-size: 14px; opacity: 0.95;">Connecting the pioneers of nuclear, atomic, quantum, and molecular structure. Click any scientist's name or photo to view their full profile, About timeline, and publications!</p>
       </div>
 
-      <!-- All 24 Posts Mixed & Sorted by Date -->
-      <div id="feedPosts" style="display: flex; flex-direction: column; gap: 16px;"></div>
+      <!-- Feed Posts Container -->
+      <div id="feedContainer" style="display: flex; flex-direction: column; gap: 16px;"></div>
     </main>
 
-    <!-- Right Sidebar -->
+    <!-- Right Sidebar: Contacts -->
     <aside id="contactsSidebar" class="sidebar right"></aside>
   </div>
 
   <script src="scientists.js"></script>
   <script>
+    let activeField = "ALL";
     renderContactsSidebar();
 
-    function renderCombinedFeed(order = "desc") {
-      // Highlight active sort button
-      document.getElementById("btnNewest").style.background = order === "desc" ? "#e7f3ff" : "#e4e6eb";
-      document.getElementById("btnNewest").style.color = order === "desc" ? "var(--primary)" : "var(--text)";
-      document.getElementById("btnOldest").style.background = order === "asc" ? "#e7f3ff" : "#e4e6eb";
-      document.getElementById("btnOldest").style.color = order === "asc" ? "var(--primary)" : "var(--text)";
+    function setFieldFilter(field) {
+      activeField = field;
+      renderFeed();
+    }
 
-      // Gather every post from all 6 scientists into one array
-      const allPosts = [];
+    function renderFeed() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const feedContainer = document.getElementById("feedContainer");
+
+      // Gather all posts across all 6 scientists
+      let allPosts = [];
       Object.values(SCIENTISTS).forEach(scientist => {
-        scientist.posts.forEach(post => {
-          allPosts.push({ scientist, post });
+        if (activeField !== "ALL" && !scientist.field.toLowerCase().includes(activeField.toLowerCase())) {
+          return;
+        }
+        scientist.posts.forEach((post, index) => {
+          const searchableText = `${scientist.name} ${scientist.field} ${post.content || ""} ${post.birthdayHeadline || ""} ${post.hashtags || ""}`.toLowerCase();
+          if (searchableText.includes(query)) {
+            allPosts.push({ scientist, post, index });
+          }
         });
       });
 
-      // Sort chronologically by sortYear
-      allPosts.sort((a, b) => {
-        return order === "desc"
-          ? b.post.sortYear - a.post.sortYear
-          : a.post.sortYear - b.post.sortYear;
-      });
+      // Sort chronologically (newest discoveries at top)
+      allPosts.sort((a, b) => b.post.sortYear - a.post.sortYear);
 
-      // Render into the News Feed
-      const feed = document.getElementById("feedPosts");
-      feed.innerHTML = allPosts.map(item => buildPostHTML(item.scientist, item.post)).join("");
+      feedContainer.innerHTML = allPosts.length
+        ? allPosts.map(item => buildPostHTML(item.scientist, item.post, item.index)).join("")
+        : `<div class="card" style="text-align:center; color:var(--muted);">No matching posts found on ParticlePals.</div>`;
     }
 
-    // Default: Newest first (just like Facebook)
-    renderCombinedFeed("desc");
+    renderFeed();
   </script>
 </body>
 </html>

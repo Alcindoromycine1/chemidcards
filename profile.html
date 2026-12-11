@@ -3,32 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scientist Profile — SCH4U</title>
+  <title>ParticlePals | Scientist Profile</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <nav class="navbar">
     <div class="nav-left">
-      <a href="index.html" class="logo">f</a>
-      <input type="text" class="search-bar" placeholder="Search SCH4U Scientists..." />
+      <a href="index.html" class="brand-link">
+        <div class="logo">⚛️</div>
+        <span class="brand-name">ParticlePals</span>
+      </a>
+      <input type="text" class="search-bar" placeholder="Search ParticlePals..." />
     </div>
     <div class="nav-center">
       <a href="index.html" class="nav-tab">News Feed</a>
       <a href="friends.html" class="nav-tab">Friends</a>
       <a href="groups.html" class="nav-tab">Groups</a>
-      <a href="profile.html?id=meitner" class="nav-tab">Scientist Profiles</a>
+      <a href="profile.html?id=meitner" class="nav-tab active">Scientist Profiles</a>
     </div>
-    <div style="font-weight: 600; font-size: 14px; color: var(--muted);">SCH4U Project</div>
+    <div style="font-weight: 600; font-size: 13.5px; color: var(--muted);">SCH4U Project</div>
   </nav>
 
   <div class="container">
     <aside class="sidebar left">
       <div class="sidebar-title">Navigation</div>
-      <a href="index.html" class="sidebar-item">🏠 Back to News Feed</a>
+      <a href="index.html" class="sidebar-item">🏠 News Feed</a>
+      <a href="friends.html" class="sidebar-item">👥 Friends (6)</a>
+      <a href="groups.html" class="sidebar-item">👪 Lab Groups</a>
     </aside>
 
-    <!-- Single-Column Facebook Timeline -->
+    <!-- Single Column ParticlePals Profile -->
     <main id="profileContent" class="main-area"></main>
 
     <!-- Right Sidebar -->
@@ -41,38 +46,103 @@
     const id = params.get("id") || "meitner";
     const s = SCIENTISTS[id] || SCIENTISTS.meitner;
 
-    document.title = `${s.name} — SCH4U Profile`;
+    document.title = `${s.name} | ParticlePals`;
     renderContactsSidebar(s.id);
 
-    // Sort this scientist's posts newest-first on their wall
-    const sortedPosts = [...s.posts].sort((a, b) => b.sortYear - a.sortYear);
+    let activeSubTab = "posts"; // 'posts' | 'about' | 'publications'
 
-    document.getElementById("profileContent").innerHTML = `
-      <!-- Profile Cover & Header -->
-      <div class="card profile-card">
-        <div class="cover-photo" style="background: ${s.cover};"></div>
-        <div class="profile-header-body">
-          <div class="profile-top-row">
-            <img src="${s.image}" alt="${s.name}" class="profile-pic" />
-            <div class="profile-identity">
-              <div class="profile-name">${s.name}</div>
-              <div class="profile-dates">${s.dates}</div>
-              <span class="profile-field-badge">${s.field}</span>
+    function switchProfileTab(tabName) {
+      activeSubTab = tabName;
+      renderProfilePage();
+    }
+
+    function renderProfilePage() {
+      // Chronological posts (newest first)
+      const allPosts = [...s.posts].sort((a, b) => b.sortYear - a.sortYear);
+
+      // Only Life Events & Milestones for the About tab
+      const lifeEventPosts = allPosts.filter(p =>
+        p.isBirthdayCard ||
+        p.action.includes("Life Event") ||
+        p.action.includes("milestone")
+      );
+
+      // Only Publications for the Publications tab
+      const publicationPosts = allPosts.filter(p =>
+        p.attachmentLabel && p.attachmentLabel.includes("Publication")
+      );
+
+      let tabBodyHTML = "";
+
+      if (activeSubTab === "posts") {
+        tabBodyHTML = allPosts
+          .map((post, idx) => buildPostHTML(s, post, `tab-${idx}`))
+          .join("");
+      } 
+      else if (activeSubTab === "about") {
+        const lifeFeedHTML = lifeEventPosts
+          .map((post, idx) => buildPostHTML(s, post, `life-${idx}`))
+          .join("");
+
+        tabBodyHTML = `
+          <div class="card">
+            <div style="font-size: 18px; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
+              📖 About ${s.name}
             </div>
-            <a href="index.html" class="btn-back">← News Feed</a>
+            <div style="margin-bottom: 14px;">
+              <div class="attachment-label">Basic Info</div>
+              <div style="font-size: 14.5px; line-height: 1.55;">
+                <strong>Full Name:</strong> ${s.name}<br/>
+                <strong>Dates:</strong> ${s.dates}<br/>
+                <strong>Field of Study:</strong> ${s.field}
+              </div>
+            </div>
+            <div>
+              <div class="attachment-label">Biography &amp; Personal History</div>
+              <div style="font-size: 14.5px; line-height: 1.6;">${s.bio}</div>
+            </div>
           </div>
-          <div class="profile-nav-bar">
-            <div class="profile-subtab active">Posts</div>
-            <div class="profile-subtab">About</div>
-            <div class="profile-subtab">Publications</div>
-            <div class="profile-subtab">Photos</div>
+          <div style="font-weight: 700; font-size: 15px; color: var(--muted); padding-left: 4px;">
+            🎂 Life Events &amp; Milestones
+          </div>
+          ${lifeFeedHTML}
+        `;
+      } 
+      else if (activeSubTab === "publications") {
+        tabBodyHTML = publicationPosts
+          .map((post, idx) => buildPostHTML(s, post, `pub-${idx}`))
+          .join("");
+      }
+
+      document.getElementById("profileContent").innerHTML = `
+        <!-- Profile Cover & Header -->
+        <div class="card profile-card">
+          <div class="cover-photo" style="background: ${s.cover};"></div>
+          <div class="profile-header-body">
+            <div class="profile-top-row">
+              <img src="${s.image}" alt="${s.name}" class="profile-pic" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="profile-pic" style="background:${s.color}; color:white; font-size:42px; display:none;">${s.initials}</div>
+              <div class="profile-identity">
+                <div class="profile-name">${s.name}</div>
+                <div class="profile-dates">${s.dates}</div>
+                <span class="profile-field-badge">${s.field}</span>
+              </div>
+              <a href="index.html" class="btn-back">← News Feed</a>
+            </div>
+            <div class="profile-nav-bar">
+              <div class="profile-subtab ${activeSubTab === 'posts' ? 'active' : ''}" onclick="switchProfileTab('posts')">Posts</div>
+              <div class="profile-subtab ${activeSubTab === 'about' ? 'active' : ''}" onclick="switchProfileTab('about')">About</div>
+              <div class="profile-subtab ${activeSubTab === 'publications' ? 'active' : ''}" onclick="switchProfileTab('publications')">Publications</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- This Scientist's Timeline Posts -->
-      ${sortedPosts.map(post => buildPostHTML(s, post)).join("")}
-    `;
+        <!-- Active Sub-Tab Content -->
+        ${tabBodyHTML}
+      `;
+    }
+
+    renderProfilePage();
   </script>
 </body>
 </html>
